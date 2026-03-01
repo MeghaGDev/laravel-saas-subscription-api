@@ -7,6 +7,7 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use App\Models\Invoice;
 
 class SubscriptionController extends Controller
 {
@@ -52,6 +53,42 @@ class SubscriptionController extends Controller
         return response()->json([
             'status' => true,
             'subscription' => $subscription
+        ]);
+    }
+
+    public function payInvoice($id)
+    {
+        $invoice = \App\Models\Invoice::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        if ($invoice->status === 'paid') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invoice already paid'
+            ]);
+        }
+
+        $invoice->update([
+            'status' => 'paid'
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Payment successful',
+            'invoice' => $invoice
+        ]);
+    }
+
+    public function myInvoices()
+    {
+        $invoices = \App\Models\Invoice::where('user_id', auth()->id())
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'status' => true,
+            'invoices' => $invoices
         ]);
     }
 }

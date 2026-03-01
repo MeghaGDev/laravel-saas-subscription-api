@@ -67,6 +67,8 @@ Route::middleware('auth:api')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('/invoice/{id}', [InvoiceController::class, 'download']);
+    Route::post('/invoice/pay/{id}', [SubscriptionController::class, 'payInvoice']);
+    Route::get('/my-invoices', [SubscriptionController::class, 'myInvoices']);
 
 });
 
@@ -96,4 +98,5 @@ Route::middleware(['auth:api', 'role:admin'])->prefix('admin')->group(function (
     Route::get('/dashboard', [AdminController::class, 'dashboard']);
     Route::get('/revenue/monthly', [AdminController::class, 'monthlyRevenue']);
     Route::get('/revenue/plan-wise', [AdminController::class, 'planWiseRevenue']);
+    Route::get('/revenue', [AdminController::class, 'revenue']);
 });

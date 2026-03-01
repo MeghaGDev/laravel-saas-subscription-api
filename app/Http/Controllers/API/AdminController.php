@@ -17,4 +17,20 @@ class AdminController extends Controller
             ]
         ]);
     }
+
+    public function revenue()
+    {
+        $totalRevenue = \App\Models\Invoice::where('status', 'paid')->sum('amount');
+        $totalInvoices = \App\Models\Invoice::count();
+        $paidInvoices = \App\Models\Invoice::where('status', 'paid')->count();
+
+        return response()->json([
+            'status' => true,
+            'data' => [
+                'total_revenue' => $totalRevenue,
+                'total_invoices' => $totalInvoices,
+                'paid_invoices' => $paidInvoices,
+            ]
+        ]);
+    }
 }
